@@ -1,19 +1,22 @@
 {
   "name": "rti-trainer",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "private": true,
   "description": "Situs trainer RTI Institute (trainer.rtiinstitute.id)",
   "scripts": {
     "dev": "next dev",
     "build": "node scripts/build.mjs",
     "start": "next start",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "next typegen && tsc --noEmit",
+    "test": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test tests/*.test.ts"
   },
   "dependencies": {
+    "@fontsource-variable/fraunces": "^6.0.0",
     "@fontsource-variable/plus-jakarta-sans": "^5.2.0",
     "next": "16.5.2",
     "react": "^19.1.0",
-    "react-dom": "^19.1.0"
+    "react-dom": "^19.1.0",
+    "zod": "4.6.7"
   },
   "devDependencies": {
     "@types/node": "^24.0.0",
