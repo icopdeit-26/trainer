@@ -1,0 +1,36 @@
+import { ActionForm, Submit } from "@/components/forms";
+import type { FormState } from "@/lib/action";
+import type { Row } from "@/lib/records";
+import { levelOptions, optionLabel, type FieldDef } from "@/lib/resources";
+
+export function RecordForm({ fields, options, record, defaults = {}, action, submit, extra }: { fields: FieldDef[]; options: Record<string, [string, string][]>; record: Row | null; defaults?: Record<string, string>; action: (p: FormState, f: FormData) => Promise<FormState>; submit: string; extra?: React.ReactNode }) {
+  const value = (f: FieldDef) => (record ? record[f.name] : (defaults[f.name] ?? f.initial)) as string | number | boolean | string[] | null | undefined;
+  return (
+    <ActionForm action={action} className="grid gap-5">
+      {record && <input type="hidden" name="version" value={String(record.version)} />}
+      <div className="grid gap-x-6 gap-y-5 md:grid-cols-2">
+        {fields.map((f) => {
+          const v = value(f), id = `f-${f.name}`, hint = f.hint ? `${id}-hint` : undefined;
+          const common = { id, name: f.name, className: "input", "aria-describedby": hint };
+          const star = f.required ? <span className="text-ember"> *</span> : null;
+          if (f.type === "boolean") return <div key={f.name} className="md:col-span-2"><label className="flex min-h-11 items-center gap-3 font-semibold"><input type="checkbox" name={f.name} defaultChecked={Boolean(v)} aria-describedby={hint} />{f.label}</label>{f.hint && <p id={hint} className="hint -mt-1 pl-8">{f.hint}</p>}</div>;
+          if (f.type === "multi") { const on = new Set(Array.isArray(v) ? v : []); return <fieldset key={f.name} className="md:col-span-2"><legend className="label">{f.label}</legend><div className="flex flex-wrap gap-x-6 gap-y-1">{f.options!.map((o) => <label key={o} className="flex min-h-11 items-center gap-2.5"><input type="checkbox" name={f.name} value={o} defaultChecked={on.has(o)} />{optionLabel(f, o)}</label>)}</div></fieldset>; }
+          return (
+            <div key={f.name} className={f.type === "textarea" ? "md:col-span-2" : ""}>
+              <label className="label" htmlFor={id}>{f.label}{star}</label>
+              {f.type === "textarea" ? <textarea {...common} defaultValue={String(v ?? "")} required={f.required} rows={f.name === "body" || f.name === "bodyEn" ? 14 : 4} />
+                : f.type === "select" ? <select {...common} defaultValue={String(v ?? "")} required={f.required}>{!f.required && <option value="">Pilih</option>}{f.options!.map((o) => <option key={o} value={o}>{optionLabel(f, o)}</option>)}</select>
+                : f.type === "ref" ? <select {...common} defaultValue={String(v ?? "")} required={f.required}><option value="">Pilih</option>{(options[f.name] ?? []).map(([i, l]) => <option key={i} value={i}>{l}</option>)}</select>
+                : f.type === "level" ? <select {...common} defaultValue={String(v ?? "")} required={f.required}><option value="">Pilih</option>{levelOptions.map(([i, l]) => <option key={i} value={i}>{l}</option>)}</select>
+                : f.type === "file" ? <><input {...common} type="file" accept={f.fileClass === "photo" ? ".png,.jpg,.jpeg" : ".pdf,.docx,.pptx,.xlsx,.png,.jpg,.jpeg"} />{v ? <p className="hint">Berkas sudah tersimpan. Pilih berkas baru untuk menggantinya.</p> : null}</>
+                : <input {...common} type={{ number: "number", money: "text", date: "date", email: "email", url: "url" }[f.type as string] ?? "text"} inputMode={f.type === "money" ? "numeric" : undefined} step={f.type === "number" ? "any" : undefined} min={f.type === "number" ? f.min : undefined} max={f.type === "number" ? f.max : undefined} required={f.required}
+                    defaultValue={f.type === "tags" ? (Array.isArray(v) ? v.join(", ") : "") : f.type === "money" && v != null && v !== "" ? Number(v).toLocaleString("id-ID") : String(v ?? "")} />}
+              {f.hint && <p id={hint} className="hint">{f.hint}</p>}
+            </div>
+          );
+        })}
+      </div>
+      <div className="flex flex-wrap gap-3"><Submit>{submit}</Submit>{extra}</div>
+    </ActionForm>
+  );
+}

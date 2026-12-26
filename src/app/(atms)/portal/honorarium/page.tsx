@@ -1,0 +1,22 @@
+import { and, desc, eq, isNull } from "drizzle-orm";
+import { ActionForm, Submit } from "@/components/forms";
+import { Badge, Facts, Field, PageHead, Panel, Select, Table } from "@/components/ui";
+import { trainerAssignments, trainerContracts, trainerFeeRates, trainerInvoices, trainerPayments } from "@/db/schema";
+import { asActor, requireTrainer } from "@/lib/auth";
+import { ADMIN_FIELDS, openAdministrative } from "@/lib/finance";
+import { fmtDate, fmtMoney, label } from "@/lib/labels";
+import { saveAdmin, sendInvoice } from "../actions";
+
+export default async function Fees() {
+  const a = await requireTrainer();
+  const d = await asActor(a, async (db) => ({ rates: await db.select().from(trainerFeeRates).where(and(eq(trainerFeeRates.status, "approved"), isNull(trainerFeeRates.deletedAt))).orderBy(desc(trainerFeeRates.validFrom)), invoices: await db.select().from(trainerInvoices).orderBy(desc(trainerInvoices.createdAt)), paid: new Map((await db.select().from(trainerPayments)).map((p) => [p.invoiceId, p])), work: await db.select().from(trainerAssignments).where(eq(trainerAssignments.status, "completed")), engaged: (await db.select({ id: trainerContracts.id }).from(trainerContracts)).length > 0 || (await db.select({ s: trainerAssignments.status }).from(trainerAssignments)).some((x) => ["accepted", "confirmed", "completed"].includes(x.s)), admin: await openAdministrative(db, a, a.trainerId) }));
+  const billable = d.work.filter((w) => !d.invoices.some((i) => i.assignmentId === w.id && i.status !== "rejected")), v = d.admin?.data ?? {};
+  return (
+    <><PageHead title="Honorarium" intro="Hanya Anda, Finance, Management, dan auditor yang dapat melihat halaman ini." />
+      <Panel title="Tarif yang disepakati" flush><Table rows={d.rates} empty="Belum ada tarif yang disetujui." columns={[{ head: "Layanan", cell: (r) => <>{label(r.service)}{r.audienceLevel && <span className="block text-sm text-muted">{label(r.audienceLevel)}{r.locationType ? `, ${label(r.locationType)}` : ""}</span>}</> }, { head: "Nilai", num: true, cell: (r) => `${fmtMoney(r.amount)} ${label(r.unit)}` }, { head: "Berlaku", cell: (r) => `${fmtDate(r.validFrom)}${r.validUntil ? ` sampai ${fmtDate(r.validUntil)}` : ""}` }]} /></Panel>
+      <Panel title="Tagihan" flush><Table rows={d.invoices} empty="Belum ada tagihan." columns={[{ head: "Nomor", cell: (r) => r.invoiceNo }, { head: "Honorarium", num: true, cell: (r) => fmtMoney(r.gross) }, { head: "Pajak", num: true, cell: (r) => fmtMoney(r.taxWithheld) }, { head: "Diterima", num: true, cell: (r) => fmtMoney(r.net) }, { head: "Status", cell: (r) => <><Badge value={r.status} />{r.status === "rejected" && r.note && <span className="block text-sm text-muted">{r.note}</span>}{d.paid.has(r.id) && <span className="block text-sm text-muted">{fmtDate(d.paid.get(r.id)!.paidOn)}, ref. {d.paid.get(r.id)!.reference}</span>}</> }]} />
+        {billable.length > 0 && <ActionForm action={sendInvoice} clear className="mt-6 grid gap-5 md:grid-cols-2" label="Ajukan tagihan"><Select name="assignmentId" label="Penugasan selesai" options={billable.map((w) => [w.id, `${w.assignmentNo}, ${w.title}`])} /><Field label="Nomor tagihan Anda" name="trainerReference" /><Field label="Honorarium (Rp)" name="gross" inputMode="numeric" required /><Field label="Penggantian biaya (Rp)" name="reimbursement" inputMode="numeric" /><Field label="Lampiran" name="file" type="file" accept=".pdf,.png,.jpg,.jpeg" /><Field label="Catatan" name="note" /><div className="md:col-span-2"><Submit>Ajukan tagihan</Submit></div></ActionForm>}</Panel>
+      <Panel title="Data pembayaran dan pajak" note="Disimpan terenkripsi dan terpisah dari profil. Tidak pernah masuk ke CV, proposal, atau layanan AI.">
+        {!d.engaged ? <p className="text-muted">Data ini baru diminta setelah Anda memiliki kontrak atau menerima penugasan.</p> : <>{d.admin && <div className="mb-5"><Facts items={[["Rekening tersimpan", d.admin.accountHint], ["Status", <Badge key="s" value={d.admin.status} />]]} /></div>}<ActionForm action={saveAdmin} className="grid gap-5 md:grid-cols-2" label="Data pembayaran">{(Object.entries(ADMIN_FIELDS) as [keyof typeof ADMIN_FIELDS, string][]).map(([k, l]) => <Field key={k} label={l} name={k} defaultValue={v[k] ?? ""} required={["legalName", "bankName", "accountNumber", "accountHolder"].includes(k)} autoComplete="off" hint={k === "npwp" ? "Isi bila relevan dengan kontrak Anda." : undefined} />)}<div className="md:col-span-2"><Submit>Simpan terenkripsi</Submit></div></ActionForm></>}</Panel></>
+  );
+}

@@ -76,6 +76,7 @@ ol { padding: 0; list-style: none; }
 .site-header { background: #fff; border-bottom: 1px solid var(--line); }
 .site-header .wide { display: flex; align-items: center; gap: 12px; padding-block: 14px; line-height: 1.25; }
 .site-header span { display: block; font-size: 14px; color: var(--text-2); }
+.site-login { margin-left: auto; padding: 12px 0; font-weight: 600; }
 .hero { background: var(--navy); color: #fff; border-radius: 0 0 clamp(28px, 7vw, 96px) 0; }
 .hero-grid { display: flex; flex-wrap: wrap; align-items: center; gap: 48px 64px; padding-block: clamp(40px, 7vw, 80px); }
 .hero-copy { flex: 1 1 480px; min-width: 0; display: flex; flex-direction: column; gap: 22px; }
