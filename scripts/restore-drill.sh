@@ -17,7 +17,7 @@ server=$(( $(q "$RESTORE_URL" "show server_version_num") / 10000 )); client=$(pg
 dump=$(mktemp); trap 'rm -f "$dump"' EXIT
 start=$(date +%s)
 pg_dump "$SOURCE_URL" --format=custom --no-owner --file="$dump"
-pg_restore --dbname="$RESTORE_URL" --single-transaction --exit-on-error --no-owner "$dump"
+scripts/restore.sh "$dump"
 same() { [ "$(q "$SOURCE_URL" "$2")" = "$(q "$RESTORE_URL" "$2")" ] || fail "$1 berbeda antara sumber dan hasil pemulihan."; echo "  sama: $1"; }
 same "jumlah baris setiap tabel" "select string_agg(tablename || '=' || (xpath('/row/c/text()', query_to_xml(format('select count(*) c from public.%I', tablename), false, true, '')))[1]::text, ',' order by tablename) from pg_tables where schemaname='public'"
 same "RLS dan kebijakannya" "select md5(string_agg(tablename||policyname||cmd||coalesce(qual,'')||coalesce(with_check,''), '|' order by tablename, policyname)) || (select count(*) from pg_class where relnamespace='public'::regnamespace and relrowsecurity) from pg_policies where schemaname='public'"

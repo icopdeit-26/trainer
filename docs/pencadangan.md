@@ -22,8 +22,8 @@ Versi `pg_dump` tidak boleh lebih lama dari versi server. Simpan hasilnya di tem
 ## Memulihkan
 
 1. Buat database kosong. Pastikan akun `rtiatms_app` sudah ada di server tujuan sebelum pemulihan, supaya hak aksesnya ikut pulih.
-2. `pg_restore --dbname="$RESTORE_URL" --single-transaction --exit-on-error --no-owner rtiatms-TANGGAL.dump`
-3. Jangan memakai `--no-privileges`. Tanpa hak akses yang tersimpan, fungsi database terbuka untuk semua akun.
+2. `RESTORE_URL=... scripts/restore.sh rtiatms-TANGGAL.dump`. Skrip ini juga menangani cadangan yang dibuat dengan `pg_dump` lebih baru daripada server.
+3. Bila memakai `pg_restore` langsung, jangan menambahkan `--no-privileges`. Tanpa hak akses yang tersimpan, fungsi database terbuka untuk semua akun.
 4. `npm run db:migrate` untuk memastikan skema mutakhir.
 5. `npm run files:verify` untuk memastikan semua berkas masih dapat dibuka dengan kunci yang tersimpan.
 6. Arahkan `DATABASE_URL` ke database baru, lalu periksa `/api/ready`.
