@@ -49,7 +49,7 @@ jobs:
       - run: npm run lint
       - run: npm test
       - name: Rahasia sementara untuk uji
-        run: for k in AUTH_SECRET TOTP_ENCRYPTION_KEY AUTH_RATE_LIMIT_SECRET FIELD_ENCRYPTION_KEY CRON_SECRET INTEGRATION_API_SECRET; do echo "$k=$(openssl rand -hex 32)" >> "$GITHUB_ENV"; done
+        run: for k in AUTH_SECRET TOTP_ENCRYPTION_KEY AUTH_RATE_LIMIT_SECRET FIELD_ENCRYPTION_KEY CRON_SECRET INTEGRATION_API_SECRET; do v=$(openssl rand -hex 32); echo "::add-mask::$v"; echo "$k=$v" >> "$GITHUB_ENV"; done
       - name: Dokumen sesuai dengan kode
         run: npm run docs && git diff --exit-code -- docs/generated
       - run: psql "$TEST_PG_URL/postgres" -c "create database rtiatms owner rtiatms_owner"

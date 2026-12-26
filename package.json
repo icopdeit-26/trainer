@@ -15,7 +15,7 @@
     "admin:provision": "NODE_OPTIONS=--conditions=react-server tsx --env-file-if-exists=.env scripts/provision-admin.ts",
     "jobs:run": "node scripts/run-jobs.mjs",
     "test": "npm run test:registrasi && npm run test:atms",
-    "test:e2e": "NODE_OPTIONS=--env-file-if-exists=.env playwright test",
+    "test:e2e": "node --env-file-if-exists=.env node_modules/@playwright/test/cli.js test",
     "security:deps": "npm audit --audit-level=high",
     "docs": "NODE_OPTIONS=--conditions=react-server tsx --env-file-if-exists=.env scripts/generate-docs.ts",
     "test:registrasi": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test tests/*.test.ts",
