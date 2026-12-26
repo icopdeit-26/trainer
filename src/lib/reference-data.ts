@@ -17,7 +17,7 @@ export const PURPOSES = {
   ai_processing: { title: "Pemrosesan data melalui Claude AI", optional: true }, photo: { title: "Penggunaan foto profesional", optional: true }, proposal_cv: { title: "Penggunaan CV dalam proposal klien", optional: true }, website_publication: { title: "Publikasi profil di website RTI Institute", optional: true }, marketing: { title: "Komunikasi pemasaran", optional: true }, testimonial: { title: "Penggunaan testimonial", optional: true }, material_recording: { title: "Penggunaan materi dan rekaman pelatihan", optional: true },
 } as const;
 export type Purpose = keyof typeof PURPOSES;
-const CONSENT: Record<Purpose, [string, string, string]> = {
+export const CONSENT: Record<Purpose, [string, string, string]> = {
   onboarding: ["contract_basis", "RTI Institute memproses data yang saya isikan untuk menilai dan mengelola hubungan profesional sebagai associate trainer. Saya sudah membaca pemberitahuan privasi.", "RTI Institute processes the data I provide to assess and manage my professional relationship as an associate trainer. I have read the privacy notice."],
   profile_storage: ["contract_basis", "Profil profesional disimpan di database internal selama hubungan profesional berlangsung. Hanya petugas yang berwenang dapat melihatnya.", "The professional profile is stored in the internal database for the duration of the professional relationship and is visible only to authorised staff."],
   cv_generation: ["contract_basis", "RTI Institute menyusun CV dari data profil. Setiap versi baru dipakai setelah saya memeriksa dan menyetujuinya.", "RTI Institute prepares CVs from the profile data. A version is used only after I have reviewed and approved it."],
@@ -32,7 +32,7 @@ const CONSENT: Record<Purpose, [string, string, string]> = {
 
 type T = [code: string, subject: string, body: string, wa: string, subjectEn: string, bodyEn: string, waEn: string];
 const SIGN = "\n\nSalam,\nRTI Institute\nPeople • Competency • Performance", SIGN_EN = "\n\nRegards,\nRTI Institute\nPeople • Competency • Performance";
-const TEMPLATES: T[] = [
+export const TEMPLATES: T[] = [
   ["invitation", "Undangan bergabung sebagai Associate Trainer RTI Institute", "Bapak/Ibu {{nama}},\n\nRTI Institute mengundang Anda bergabung dalam jaringan associate trainer kami. Tautan berikut bersifat pribadi dan berlaku sampai {{berlaku}}:\n\n{{tautan}}\n\nAnda dapat menyimpan isian dan melanjutkannya kapan saja.", "Bapak/Ibu {{nama}}, RTI Institute mengundang Anda bergabung sebagai associate trainer. Tautan pribadi Anda, berlaku sampai {{berlaku}}: {{tautan}}", "Invitation to join RTI Institute as an Associate Trainer", "Dear {{nama}},\n\nRTI Institute invites you to join our associate trainer network. This link is personal and valid until {{berlaku}}:\n\n{{tautan}}\n\nYou can save your progress and continue at any time.", "Dear {{nama}}, RTI Institute invites you to join as an associate trainer. Your personal link, valid until {{berlaku}}: {{tautan}}"],
   ["invitation.reminder", "Pengingat undangan Associate Trainer RTI Institute", "Bapak/Ibu {{nama}},\n\nUndangan Anda masih berlaku sampai {{berlaku}}. Karena alasan keamanan, tautan baru berikut menggantikan tautan sebelumnya:\n\n{{tautan}}\n\nAbaikan pesan ini bila Anda tidak berminat.", "Bapak/Ibu {{nama}}, undangan associate trainer RTI Institute berlaku sampai {{berlaku}}. Tautan terbaru: {{tautan}}", "Reminder: RTI Institute Associate Trainer invitation", "Dear {{nama}},\n\nYour invitation is valid until {{berlaku}}. For security, this new link replaces the previous one:\n\n{{tautan}}\n\nPlease ignore this message if you are not interested.", "Dear {{nama}}, your RTI Institute associate trainer invitation is valid until {{berlaku}}. Latest link: {{tautan}}"],
   ["invitation.code", "Kode verifikasi RTI Institute", "Kode verifikasi Anda adalah {{kode}}. Kode berlaku 10 menit. Jangan bagikan kode ini kepada siapa pun, termasuk petugas RTI Institute.", "Kode verifikasi dikirim lewat email.", "RTI Institute verification code", "Your verification code is {{kode}}. It is valid for 10 minutes. Do not share it with anyone, including RTI Institute staff.", "The verification code is sent by email."],
@@ -106,7 +106,7 @@ You can access, correct and obtain a copy of your data, withdraw consent, reques
 ## Automated decisions
 The system produces a matching score to help staff select trainers. The score is not a measure of a person's quality and is never the sole basis for a decision.`,
 };
-const RETENTION: [string, string, string, number | null, string, string][] = [
+export const RETENTION: [string, string, string, number | null, string, string][] = [
   ["INVITATION_EXPIRED", "Undangan kedaluwarsa atau dicabut", "legitimate_interest", 90, "anonymize", "Usulan awal. Dihitung sejak masa berlaku berakhir."],
   ["ONBOARDING_ABANDONED", "Onboarding yang tidak dilanjutkan", "contract_basis", 180, "anonymize", "Usulan awal. Dihitung sejak aktivitas terakhir."],
   ["PROFILE_INACTIVE", "Profil trainer tidak aktif", "contract_basis", 730, "review", "Ditinjau berkala. Angka hari perlu divalidasi."],
@@ -115,11 +115,11 @@ const RETENTION: [string, string, string, number | null, string, string][] = [
   ["AUDIT_LOG", "Jejak audit dan peristiwa keamanan", "legitimate_interest", null, "review", "Mengikuti kebutuhan keamanan, hukum, dan audit."],
 ];
 type Reg = [kind: string, code: string, title: string, purpose: string, data: string, basis: string, recipients: string, location: string, safeguards: string, assessment: string];
-const REGISTERS: Reg[] = [
+export const REGISTERS: Reg[] = [
   ["transfer", "TRANSFER-HOSTING", "Hosting aplikasi dan email (Hostinger)", "Menjalankan aplikasi dan mengirim email", "Seluruh data yang ditampilkan aplikasi", "contract_basis", "Hostinger", "Perlu dikonfirmasi dari hPanel", "HTTPS, enkripsi kolom dan berkas di tingkat aplikasi", ""],
   ["transfer", "TRANSFER-DATABASE", "Database terkelola (Neon PostgreSQL)", "Menyimpan data aplikasi", "Seluruh data trainer; berkas dan data administratif terenkripsi", "contract_basis", "Neon", "Perlu dikonfirmasi dari region proyek", "TLS dengan verifikasi sertifikat, RLS, akun runtime terbatas", ""],
   ["transfer", "TRANSFER-ANTHROPIC", "Claude API (Anthropic)", "Merapikan, menerjemahkan, dan meringkas teks profesional", "Data profesional terpilih, tanpa kontak, identitas, pajak, dan rekening", "consent", "Anthropic", "Di luar Indonesia. Pemrosesan standar bersifat global kecuali diatur lain", "Allowlist kolom, redaksi, pseudonim, kill switch, batas biaya", ""],
-  ["dpia", "DPIA-ATMS", "Penilaian dampak RTI-ATMS dan pemrosesan AI", "Menilai risiko pengelolaan trainer dan matching berbantuan AI", "Data profesional, kontak, evaluasi, administratif", "contract_basis", "Internal", "Indonesia dan lokasi prosesor", "Lihat dokumen docs/dpia.md", ""],
+  ["dpia", "DPIA-ATMS", "Penilaian dampak RTI-ATMS dan pemrosesan AI", "Menilai risiko pengelolaan trainer dan matching berbantuan AI", "Data profesional, kontak, evaluasi, administratif", "contract_basis", "Internal", "Indonesia dan lokasi prosesor", "Lihat dokumen DPIA RTI-ATMS", ""],
   ["ropa", "ROPA-ONBOARDING", "Onboarding dan pengelolaan profil", "Menilai dan mengelola associate trainer", "Data profesional dan kontak", "contract_basis", "Petugas berwenang", "Database aplikasi", "RBAC, RLS, MFA, audit berantai", ""],
   ["ropa", "ROPA-PROPOSAL", "Penggunaan CV dalam proposal", "Menawarkan jasa kepada klien", "CV yang disetujui", "consent", "Klien yang disebut pada persetujuan", "Database aplikasi dan klien", "Persetujuan per proposal, versi terkunci, register pengungkapan", ""],
   ["ropa", "ROPA-PAYMENT", "Kontrak, pajak, dan pembayaran", "Memenuhi perjanjian dan kewajiban pajak", "Identitas legal, pajak, rekening, honorarium", "legal_obligation", "Finance, bank, otoritas pajak", "Database aplikasi", "Enkripsi kolom, akses Finance saja", ""],

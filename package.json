@@ -20,7 +20,8 @@
     "docs": "NODE_OPTIONS=--conditions=react-server tsx --env-file-if-exists=.env scripts/generate-docs.ts",
     "test:registrasi": "node --disable-warning=MODULE_TYPELESS_PACKAGE_JSON --test tests/*.test.ts",
     "test:atms": "vitest run",
-    "samples": "NODE_OPTIONS=--conditions=react-server tsx --env-file-if-exists=.env scripts/render-samples.ts"
+    "samples": "NODE_OPTIONS=--conditions=react-server tsx --env-file-if-exists=.env scripts/render-samples.ts",
+    "files:verify": "NODE_OPTIONS=--conditions=react-server tsx --env-file-if-exists=.env scripts/verify-files.ts"
   },
   "dependencies": {
     "@fontsource-variable/fraunces": "^6.0.0",

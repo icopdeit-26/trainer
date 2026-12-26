@@ -1,5 +1,6 @@
 import { createServer, type Server } from "node:http";
 import { eq, sql } from "drizzle-orm";
+import { Client } from "pg";
 import { afterAll, beforeAll, describe, expect, it } from "vitest";
 import { asSystem } from "@/db/client";
 import * as s from "@/db/schema";
@@ -269,5 +270,11 @@ describe("Skenario penerimaan utama", () => {
     const { rows } = await asSystem((db) => db.execute<{ checked: string; broken_at: string | null }>(sql`select * from verify_audit_chain()`));
     expect(Number(rows[0]!.checked)).toBeGreaterThan(80); expect(rows[0]!.broken_at).toBeNull();
     expect((await act(two, (db) => consentStates(db, two.trainerId))).find((c) => c.purpose === "onboarding")!.active).toBe(true);
+  });
+  it("matching menilai semua trainer dan melaporkan jumlah sebenarnya, walau hanya 30 teratas yang disimpan", async () => {
+    const db = new Client({ connectionString: `${process.env.TEST_PG_URL ?? "postgresql://postgres@127.0.0.1:5433"}/rtiatms_test` }); await db.connect();
+    const cols = (await db.query("select string_agg(quote_ident(column_name), ',') c from information_schema.columns where table_schema = 'public' and table_name = 'trainer_profiles' and column_name not in ('id', 'trainer_no') and is_generated = 'NEVER'")).rows[0].c;
+    await db.query("set session_replication_role = replica"); await db.query(`insert into trainer_profiles (id, trainer_no, ${cols}) select gen_random_uuid(), 'TRN-9999-' || g, ${cols} from trainer_profiles, generate_series(1, 40) g where id = $1`, [two.trainerId]); await db.end();
+    expect(await runMatching(t.bd, requirementId)).toMatchObject({ total: 41, saved: 30 }); expect(await act(t.bd, (x) => latestRun(x, requirementId))).toHaveLength(30);
   });
 });

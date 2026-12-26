@@ -1,0 +1,50 @@
+# kode|kebutuhan|status B/S/X|lokasi|bukti W,S,F,P,G,R|yang belum ada
+UND-01|Undangan pribadi dengan token sekali pakai, berlaku 7 hari, dan dapat dicabut|B|src/lib/invitations.ts|WSF|
+UND-02|Kode verifikasi email sebelum aktivasi akun|B|src/lib/invitations.ts|WF|
+UND-03|Undangan massal, pengingat terbatas, dan status perjalanan undangan|S|src/lib/invitations.ts|W|Impor lewat CSV atau tempel dari spreadsheet, belum .xlsx langsung
+UND-04|Form registrasi publik tetap berjalan sebagai pintu masuk seleksi|B|src/app/(registrasi)|G|
+ONB-01|Form bertahap sepuluh langkah, tersimpan otomatis, dan dapat dilanjutkan|B|src/app/(atms)/portal/profil, src/lib/onboarding.ts|WFP|
+ONB-02|Verifikasi dokumen, kompetensi, dan profil oleh petugas berbeda|B|src/lib/onboarding.ts, drizzle/0001_security.sql|WF|
+ONB-03|Pengalaman yang terikat NDA memakai nama samaran di CV; nama aslinya hanya untuk petugas verifikasi|B|src/lib/records.ts|WF|
+ONB-04|Data identitas, pajak, dan rekening baru diminta setelah ada kontrak atau penugasan|B|src/lib/finance.ts|WS|
+CV-01|Enam templat ditambah versi dwibahasa, PDF dan DOCX|B|src/lib/cv-pdf.ts, src/lib/docx.ts|WFP|
+CV-02|Versi terkunci setelah disetujui, dengan sidik isi|B|src/lib/cv.ts, drizzle/0001_security.sql|WS|
+CV-03|Trainer memeriksa, mengunci bagian, menyetujui, atau meminta revisi|B|src/app/(atms)/portal/cv|WF|
+CV-04|Ekstraksi CV lama|S|src/lib/ai/inputs.ts|S|Hanya DOCX. PDF dan hasil pindai belum dibaca
+PST-01|Sepuluh persetujuan terpisah, berversi, dan dapat ditarik|B|src/lib/consent.ts|WF|
+PST-02|Persetujuan CV per proposal dengan penerima, tujuan, versi, dan masa berlaku|B|src/lib/proposals.ts|WF|
+PST-03|Penarikan langsung menghentikan pemakaian baru|B|drizzle/0001_security.sql|WF|
+MTC-01|Skor berbobot 30/20/15/10/10/10/5 dengan syarat wajib dan bukti|B|src/lib/matching.ts|WF|
+MTC-02|Penjelasan hasil matching oleh Claude|S|src/lib/ai/gateway.ts|S|Diuji dengan layanan tiruan. Claude belum pernah dipanggil sungguhan
+PRP-01|Proposal tertahan sampai semua persetujuan CV lengkap|B|src/lib/proposals.ts, drizzle/0001_security.sql|WF|
+PRP-02|Persetujuan proposal oleh orang berbeda dan pencatatan pengiriman manual|B|src/lib/proposals.ts|WF|Tidak ada pengiriman otomatis ke klien, sesuai mandat
+PRP-03|Register pengungkapan data kepada klien|B|src/lib/proposals.ts|W|
+JDW-01|Ketersediaan, permintaan, konfirmasi, dan penolakan jadwal bentrok|B|src/lib/assignments.ts|WF|
+JDW-02|Kalender untuk aplikasi lain|S|src/app/api/kalender|P|Unduhan .ics. Sinkron dua arah belum ada
+JDW-03|Penugasan baru dapat selesai pada hari terakhir pelatihan|B|drizzle/0001_security.sql|WF|
+EVL-01|Evaluasi multi-sumber, batas minimum responden, dan hak menanggapi|B|src/lib/assignments.ts|WF|
+KTR-01|Kontrak dan NDA dengan jawaban trainer yang tercatat|S|src/lib/finance.ts|WF|Persetujuan portal, belum tanda tangan elektronik tersertifikasi
+KEU-01|Tarif, tagihan, dan pembayaran dengan pemisahan tugas|B|src/lib/finance.ts, drizzle/0001_security.sql|WF|Pembayaran hanya dicatat, tidak pernah dijalankan otomatis
+KEU-02|Kontribusi pendapatan pelatihan per trainer|X|–||Menunggu data dari RTICORE
+MAT-01|Repositori materi dengan hak kekayaan intelektual|B|src/lib/resources.ts|SP|
+PGB-01|Rencana pengembangan dan pengingat sertifikasi|B|src/lib/jobs.ts, src/lib/resources.ts|SP|
+AI-01|Enam belas pemakaian Claude dengan skema keluaran dan tinjauan manusia|S|src/lib/ai|WS|Diuji dengan layanan tiruan
+AI-02|Empat pemeriksaan lain memakai aturan pasti tanpa AI|B|src/lib/matching.ts, src/lib/jobs.ts|W|
+AI-03|Redaksi, nama samaran, daftar kolom, dan penolakan klaim tanpa sumber|B|src/lib/ai/gateway.ts|WS|
+AI-04|Batas biaya, batas harian, kill switch, dan versi prompt dua orang|B|src/lib/ai/gateway.ts|WS|
+PRV-01|Pusat privasi: salinan data, koreksi, pembatasan, penghapusan, dan pengaduan|B|src/lib/privacy.ts|WF|
+PRV-02|Tenggat 3 x 24 jam untuk permintaan dan insiden|B|src/lib/privacy.ts|W|
+PRV-03|Retensi, legal hold, dan penghapusan oleh dua orang|B|src/lib/privacy.ts, drizzle/0001_security.sql|W|
+PRV-04|Gerbang tata kelola: DPIA, transfer, pemberitahuan privasi, dan retensi|B|src/lib/gates.ts|WS|Isinya menunggu persetujuan DPO, Legal, dan Management
+KMN-01|Dua belas peran, izin per peran, dan larangan rangkap jabatan|B|src/lib/rbac.ts|S|
+KMN-02|Row Level Security pada semua tabel dengan peran runtime terbatas|B|drizzle/0001_security.sql, src/db/client.ts|SR|
+KMN-03|MFA TOTP wajib untuk staf, kode pemulihan, dan batas percobaan|B|src/lib/auth.ts|SF|
+KMN-04|Enkripsi berkas dan data administratif, serta tautan berkas bertanda tangan|B|src/lib/crypto.ts, src/lib/files.ts|SR|
+KMN-05|Pemeriksaan malware pada unggahan|S|src/lib/files.ts|S|Pemeriksaan isi selalu aktif. Antivirus baru aktif bila server ClamAV tersedia
+KMN-06|Jejak audit berantai yang tidak dapat diubah|B|drizzle/0001_security.sql, src/lib/audit.ts|WR|
+INT-01|API bertanda tangan untuk lima sistem RTI, mati secara bawaan|S|src/lib/integration.ts|S|Belum disambungkan ke sistem mitra
+NTF-01|Antrean email dengan percobaan ulang dan templat dwibahasa|B|src/lib/jobs.ts, src/lib/notify.ts|W|SMTP RTI belum diisi
+NTF-02|WhatsApp resmi|S|src/app/(atms)/app/notifikasi|P|Teks siap kirim manual. WhatsApp Business API belum tersedia
+UI-01|Responsif di ponsel, tablet, dan laptop, serta WCAG 2.2 AA|B|src/app|P|Diperiksa otomatis. Uji dengan pembaca layar dan pengguna nyata belum
+OPS-01|Cadangan dan pemulihan teruji|B|scripts/restore-drill.sh|R|Belum diuji pada Neon
+OPS-02|Migrasi berulang aman, health check, dan CI|B|scripts/migrate.ts, .github/workflows/verify.yml|SR|

@@ -99,18 +99,20 @@ async function loadCandidates(db: Db, r: Request): Promise<Candidate[]> {
   });
 }
 export const weightsOf = (cfg: Record<string, string>) => Object.fromEntries((Object.keys(CRITERIA) as Criterion[]).map((k) => [k, Number(cfg[`match.${k}`])])) as Weights;
+/** Semua trainer aktif dinilai; hanya yang teratas disimpan dan ditampilkan. */
+export const KEEP = 30;
 export async function runMatching(actor: Actor, requirementId: string) {
   return asSystem(async (db) => {
     const { request, row } = await loadRequest(db, requirementId);
     if (!request.needs.length) throw new UserError("Tambahkan minimal satu kompetensi yang dibutuhkan sebelum menjalankan matching.");
     const weights = weightsOf(await getSettings(db)), runId = randomUUID();
-    const results = (await loadCandidates(db, request)).map((c) => ({ c, m: score(request, c, weights) })).sort((a, b) => Number(b.m.eligible) - Number(a.m.eligible) || b.m.score - a.m.score || a.c.id.localeCompare(b.c.id)).slice(0, 30);
+    const all = (await loadCandidates(db, request)).map((c) => ({ c, m: score(request, c, weights) })).sort((a, b) => Number(b.m.eligible) - Number(a.m.eligible) || b.m.score - a.m.score || a.c.id.localeCompare(b.c.id)), results = all.slice(0, KEEP), eligible = all.filter((x) => x.m.eligible).length;
     for (const [i, { c, m }] of results.entries()) {
       const [res] = await db.insert(trainerMatchingResults).values({ requirementId, runId, trainerId: c.id, eligible: m.eligible, gates: m.gates, score: m.score, breakdown: m.breakdown, confidence: m.confidence, rank: i + 1, reason: m.reason, gaps: m.gaps, availability: m.availability, weights, createdBy: actor.userId }).returning({ id: trainerMatchingResults.id });
       if (m.evidence.length) await db.insert(trainerMatchingEvidence).values(m.evidence.map((e) => ({ resultId: res!.id, criterion: e.criterion, entity: e.entity ?? null, entityId: e.entityId ?? null, description: e.description, verified: e.verified })));
     }
-    await audit(db, actor, "matching.run", "client_requirements", requirementId, { requirementNo: row.requirementNo, runId, candidates: results.length, weights });
-    return { runId, total: results.length, eligible: results.filter((x) => x.m.eligible).length };
+    await audit(db, actor, "matching.run", "client_requirements", requirementId, { requirementNo: row.requirementNo, runId, assessed: all.length, eligible, saved: results.length, weights });
+    return { runId, total: all.length, eligible, saved: results.length };
   }, actor.userId);
 }
 export type MatchRow = typeof trainerMatchingResults.$inferSelect & { name: string; trainerNo: string; headline: string | null; city: string | null; evidence: (typeof trainerMatchingEvidence.$inferSelect)[] };
