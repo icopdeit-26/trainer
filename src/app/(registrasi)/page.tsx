@@ -4,7 +4,8 @@ import { connection } from "next/server";
 import { AcademyPicker } from "@/components/AcademyPicker";
 import { StartButton } from "@/components/StartButton";
 import { getIntakeConfig } from "@/lib/intake";
-import emblem from "./rti-emblem.png";
+import { configProblems } from "@/lib/setup";
+import emblem from "@/app/rti-emblem.png";
 
 /** Dibaca saat permintaan datang, supaya pendaftaran bisa dibuka lewat environment variables tanpa build ulang. */
 async function isOpen() {
@@ -36,6 +37,8 @@ export default async function HomePage() {
         <div className="wide">
           <Image src={emblem} alt="" className="emblem" priority />
           <p><strong>RTI Institute</strong><span>Associate Trainer</span></p>
+          {/* Baru tampil setelah RTI-ATMS dikonfigurasi. Memakai <a> karena halaman tujuannya punya layout sendiri. */}
+          {configProblems().length === 0 && <a className="site-login" href="/trainer">Masuk trainer</a>}
         </div>
       </header>
       <main>

@@ -8,3 +8,8 @@ coverage
 *.log
 *.dump
 next-env.d.ts
+test-results
+test-results-auth
+playwright-report
+*.pem
+*.key
