@@ -1,19 +1,21 @@
 # Deployment ke Hostinger dan Neon
 
-## Keadaan pada 26 Desember 2026
+## Keadaan pada 28 Desember 2026
 
 | Bagian | Keadaan |
 |---|---|
 | Situs, DNS, dan sambungan GitHub `trainer.rtiinstitute.id` | Aktif. Branch `main` dibangun dan ditayangkan otomatis |
 | Form registrasi | Tayang, menampilkan "Pendaftaran segera dibuka" sampai variabelnya diisi |
+| Kode RTI-ATMS | Tayang sejak 26 Desember, portal menampilkan "sedang disiapkan" |
 | Environment variables | Kosong |
-| Database RTI-ATMS | Belum dibuat |
+| Database RTI-ATMS | Proyek Neon `rti-atms`, Singapura, PostgreSQL 16, database `rtiatms`. Skema terpasang dan sidiknya sama dengan `drizzle/`. Belum ada data |
+| Akun aplikasi `rtiatms_app` | Dibuat tanpa kata sandi, jadi belum dapat dipakai masuk |
 
-Merge RTI-ATMS ke `main` aman dilakukan sebelum database ada: portal menampilkan "sedang disiapkan" dan form registrasi tidak berubah.
+Portal baru terbuka setelah environment variables terisi lengkap. Form registrasi tidak bergantung padanya.
 
 ## 1. Database Neon
 
-Buat proyek Neon baru khusus RTI-ATMS, PostgreSQL 16, terpisah dari `rti-cert` dan database RTI lain. Region Singapura (`aws-ap-southeast-1`) berada di luar Indonesia, jadi penilaian transfer `TRANSFER-DATABASE` harus disetujui sebelum data trainer masuk.
+Proyek produksi sudah ada. Untuk lingkungan lain, misalnya staging, buat proyek Neon tersendiri dengan PostgreSQL 16, terpisah dari `rti-cert` dan database RTI lain. Region Singapura (`aws-ap-southeast-1`) berada di luar Indonesia, jadi penilaian transfer `TRANSFER-DATABASE` harus disetujui sebelum data trainer masuk.
 
 Jalankan sebagai pemilik database:
 
@@ -21,7 +23,13 @@ Jalankan sebagai pemilik database:
 CREATE ROLE rtiatms_app LOGIN NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE;
 ```
 
-Jangan membuat akun ini lewat tombol "Add role", karena akun dari sana mewarisi hak yang melewati RLS. Kata sandinya dibuat oleh pemilik proyek di konsol Neon.
+Jangan membuat akun ini lewat tombol "Add role", karena akun dari sana mewarisi hak yang melewati RLS.
+
+Kata sandinya dibuat oleh pemilik proyek. Konsol Neon tidak dapat me-reset akun yang belum pernah punya kata sandi, jadi urutannya:
+
+1. Di **SQL Editor** (proyek `rti-atms`, database `rtiatms`), jalankan `ALTER ROLE rtiatms_app WITH PASSWORD '<sementara, minimal 12 karakter campuran>';`
+2. Buka **Roles**, pilih `rtiatms_app`, lalu **Reset password** supaya nilai sementara diganti kata sandi acak.
+3. Buka **Connect**, pilih akun `rtiatms_app` dan database `rtiatms` dengan pooling, lalu salin alamatnya langsung ke `DATABASE_URL` di hPanel.
 
 Dari komputer operator, dengan `DIRECT_URL` milik pemilik database:
 

@@ -8,7 +8,7 @@
 | `FIELD_ENCRYPTION_KEY`, `TOTP_ENCRYPTION_KEY` | Pengelola kata sandi perusahaan, dua pemegang | Setiap kali dibuat |
 | Kode | GitHub | Setiap perubahan |
 
-Riwayat pemulihan proyek `rti-cert` saat ini 6 jam. Untuk RTI-ATMS, target kehilangan data dan waktu pulih perlu ditetapkan pemilik proses. Usulan awal: kehilangan data paling lama 24 jam dan pulih dalam 4 jam.
+Riwayat pemulihan proyek Neon `rti-atms` saat ini 6 jam, batas paket gratis. Target kehilangan data dan waktu pulih perlu ditetapkan pemilik proses. Usulan awal: kehilangan data paling lama 24 jam dan pulih dalam 4 jam.
 
 ## Membuat cadangan
 
